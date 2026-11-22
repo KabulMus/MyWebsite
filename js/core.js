@@ -3,12 +3,12 @@ function applyTheme(theme) {
     const html = document.documentElement;
     html.setAttribute('data-theme', theme);
 
-    // 赞赏码要等弹窗打开才加载，所以这里只在它已经加载过的时候跟随主题切换
-    const qrImg = document.querySelector('.modal-qr');
-    if (qrImg && qrImg.hasAttribute('src')) syncQrImage();
+    // 赞赏码藏在弹窗里：页面一加载就换上当前主题的那张，
+    // 这样点开弹窗时图已经下载并解码好，不用再等
+    syncQrImage();
 }
 
-// 按当前主题给赞赏码取址（首次调用发生在弹窗打开时）
+// 按当前主题给赞赏码取址
 function syncQrImage() {
     const img = document.querySelector('.modal-qr');
     if (!img) return;
@@ -16,6 +16,18 @@ function syncQrImage() {
         ? img.dataset.srcDark
         : img.dataset.srcLight;
     if (wanted && img.getAttribute('src') !== wanted) img.setAttribute('src', wanted);
+}
+
+// 空闲时把另一种主题的赞赏码也抓下来，弹窗开着切主题就不会再闪一下空白
+function prefetchQrVariant() {
+    const img = document.querySelector('.modal-qr');
+    if (!img) return;
+    const other = document.documentElement.getAttribute('data-theme') === 'dark'
+        ? img.dataset.srcLight
+        : img.dataset.srcDark;
+    if (!other) return;
+    const idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 1200); };
+    idle(function () { new Image().src = other; });
 }
 
 // 3. 获取当前系统的深浅状态
@@ -53,7 +65,10 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e)
 });
 
 // 7. 页面加载完成后自动触发初始化
-document.addEventListener('DOMContentLoaded', initTheme);
+document.addEventListener('DOMContentLoaded', function () {
+    initTheme();
+    prefetchQrVariant();
+});
 
 // 弹窗控制
 function toggleModal(id, show) {
