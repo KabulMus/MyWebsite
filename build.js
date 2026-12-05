@@ -17,6 +17,9 @@ const nunjucks = require('nunjucks');
 const ROOT = __dirname;
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
+/* 公共样式：由 npm run sync:static 从 ../MyStatic 同步，构建时前置到 main.css */
+const STATIC_CSS = path.join(ROOT, 'vendor', 'site.css');
+const THEME_INIT_SCRIPT_PATH = path.join(ROOT, 'vendor', 'theme-init.js');
 
 /* ---------------------------- 静态资源复制 ---------------------------- */
 const STATIC_DIRS = ['css', 'js', 'images'];
@@ -61,7 +64,11 @@ function encodeSvgDataUri(svg) {
 function inlineCssBackgrounds() {
   const cssPath = path.join(DIST, 'css', 'main.css');
   if (!fs.existsSync(cssPath)) return;
-  let css = fs.readFileSync(cssPath, 'utf8');
+  if (!fs.existsSync(STATIC_CSS)) {
+    throw new Error('缺少 vendor/site.css，先执行 npm run sync:static');
+  }
+  // 公共样式排在站点样式之前：站点规则仍按原顺序覆盖
+  let css = fs.readFileSync(STATIC_CSS, 'utf8') + '\n' + fs.readFileSync(cssPath, 'utf8');
   for (const name of INLINE_CSS_BACKGROUNDS) {
     const svgPath = path.join(ROOT, 'images', name + '.svg');
     if (!fs.existsSync(svgPath)) continue;
@@ -660,6 +667,16 @@ const FONT_MANIFEST = fs.existsSync(FONT_MANIFEST_PATH)
   ? JSON.parse(fs.readFileSync(FONT_MANIFEST_PATH, 'utf8'))
   : {};
 
+/* 公共字体的最终 URL，由 npm run sync:static 从 MyStatic 写入 */
+const STATIC_FONT_MANIFEST_PATH = path.join(ROOT, 'vendor', 'static-fonts.json');
+const STATIC_FONTS = fs.existsSync(STATIC_FONT_MANIFEST_PATH)
+  ? JSON.parse(fs.readFileSync(STATIC_FONT_MANIFEST_PATH, 'utf8'))
+  : {};
+if (!fs.existsSync(THEME_INIT_SCRIPT_PATH)) {
+  throw new Error('缺少 vendor/theme-init.js，先执行 npm run sync:static');
+}
+const THEME_INIT_SCRIPT = fs.readFileSync(THEME_INIT_SCRIPT_PATH, 'utf8');
+
 const env = new nunjucks.Environment(new nunjucks.FileSystemLoader(SRC), {
   autoescape: true,
   trimBlocks: true,
@@ -671,6 +688,9 @@ env.addGlobal('currentYear', new Date().getFullYear());
 // 字体文件名（带内容哈希）: {{ fontFile('Inter.woff2') }}
 // 清单由 tools/build-fonts.py 生成；没有清单时（尚未跑过字体脚本）退回原名。
 env.addGlobal('fontFile', (name) => FONT_MANIFEST[name] || name);
+// 公共字体的绝对 URL（Musical / Icons，来自 static.ethan929.com）
+env.addGlobal('staticFont', (name) => STATIC_FONTS[name] || '');
+env.addGlobal('themeInitScript', THEME_INIT_SCRIPT);
 // 文案取值: {{ t('key', page.lang) }}
 env.addGlobal('t', (key, lang) => I18N[lang || 'zh'][key]);
 // 语言切换链接: {{ langHref(page) }}

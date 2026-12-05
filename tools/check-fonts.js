@@ -21,7 +21,9 @@ const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const FONT_DIR = path.join(ROOT, 'css', 'fonts');
+/* css/fonts/ 是站点自己的子集；Musical 与 Icons 已迁到静态站点，
+   tools/static-fonts/ 只留构建期副本供覆盖校验，不随站点发布。 */
+const FONT_DIRS = [path.join(ROOT, 'css', 'fonts'), path.join(ROOT, 'tools', 'static-fonts')];
 
 /* ------------------------------ WOFF2 解析 ------------------------------ */
 
@@ -344,14 +346,18 @@ function main() {
   const asJson = process.argv.includes('--json');
   const reportEmoji = process.argv.includes('--report-emoji');
   const headingOnly = process.argv.includes('--headings');
-  if (!fs.existsSync(FONT_DIR)) {
+  if (!FONT_DIRS.some((dir) => fs.existsSync(dir))) {
     console.error('未找到 css/fonts/，先执行 npm run fonts');
     process.exit(1);
   }
 
-  const fonts = fs.readdirSync(FONT_DIR)
-    .filter((f) => f.endsWith('.woff2') && (!headingOnly || f.startsWith('AlimamaShuHeiTi.')))
-    .map((f) => ({ file: f, ...fontCoverage(path.join(FONT_DIR, f)) }));
+  const fonts = FONT_DIRS
+    .filter((dir) => fs.existsSync(dir))
+    .flatMap((dir) =>
+      fs.readdirSync(dir)
+        .filter((f) => f.endsWith('.woff2') && (!headingOnly || f.startsWith('AlimamaShuHeiTi.')))
+        .map((f) => ({ file: f, ...fontCoverage(path.join(dir, f)) }))
+    );
 
   const siteChars = headingOnly ? collectHeadingChars() : collectSiteChars();
   if (headingOnly && siteChars.size === 0) {

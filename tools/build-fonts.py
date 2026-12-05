@@ -55,16 +55,6 @@ ITALIC_SOURCES = {
 # 白名单式裁剪虽然能省 40 KB，但会让这些排版特性静默失效。
 LAYOUT_FEATURES = '*'
 
-# 标题字体用 block，避免首屏字形跳变；斜体面使用 swap。
-FONT_DISPLAY_BLOCK = {'Google Sans Flex'}
-
-
-def font_display(family, style):
-    if family in FONT_DISPLAY_BLOCK and style == 'normal':
-        return 'block'
-    return 'swap'
-
-
 # ---------- 字符集 ----------
 
 def collect_chars():
@@ -438,7 +428,7 @@ def main():
             f"\tfont-family: '{family}';",
             f'\tfont-style: {style};',
             f'\tfont-weight: {weight_range};',
-            f'\tfont-display: {font_display(family, style)};',
+            '\tfont-display: swap;',
             f"\tsrc: url('fonts/{name}') format('woff2');",
         ]
         if keep:

@@ -17,7 +17,7 @@
 	font-family: 'Google Sans Flex';
 	font-style: normal;
 	font-weight: 400 900;
-	font-display: block;
+	font-display: swap;
 	src: url('fonts/GoogleSansFlex.e9890289.woff2') format('woff2');
 }
 @font-face {

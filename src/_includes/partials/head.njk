@@ -2,17 +2,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>{{ page.title }}</title>
-	<script>
-	/* 首帧前同步设置 data-theme，避免主题背景/图标闪烁（FOUC） */
-	(function () {
-		var t;
-		try { t = sessionStorage.getItem('user-theme'); } catch (e) {}
-		if (t !== 'dark' && t !== 'light') {
-			t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-		}
-		document.documentElement.setAttribute('data-theme', t);
-	})();
-	</script>
+	<script>{{ themeInitScript | safe }}</script>
 	{% if page.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
 	{% if page.description %}<meta name="description" content="{{ page.description }}">{% endif %}
 	{% if page.url %}<link rel="canonical" href="{{ page.url }}">{% endif %}
@@ -29,11 +19,12 @@
 	     配上 imagesrcset 会让 Chromium 先按 1x 猜一张、再按实际 DPR 换一张 -->
 	<link rel="preload" href="{{ page.root }}images/{{ page.preload }}" as="image" type="image/avif" fetchpriority="high">
 	{% endif %}
-	<!-- Google Sans Flex 标题使用 font-display:block，预加载避免首屏文字长时间不可见。 -->
+	<!-- Google Sans Flex 使用 swap 保证备用字体先显示；预加载可缩短切换到 GSF 的延迟。 -->
 	<link rel="preload" href="{{ page.root }}css/fonts/{{ fontFile('GoogleSansFlex.woff2') }}" as="font" type="font/woff2" crossorigin>
 	<!-- 图标字体（ligature）用于卡片/导航内的图标，字体在 main.css 里才被发现；
 	     它 font-display:auto 等同 block，不 preload 会在慢网下让图标空白最多 3s。 -->
-	<link rel="preload" href="{{ page.root }}css/fonts/{{ fontFile('Icons-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+	<link rel="preconnect" href="https://static.ethan929.com" crossorigin>
+	<link rel="preload" href="{{ staticFont('Icons-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<!-- 含中文的页面会在构建时保留此区块；无 CJK 文案的页面不会请求思源黑体。 -->
@@ -50,6 +41,7 @@
 	{% endfor %}
 	{% if page.inlineHead %}{{ page.inlineHead | safe }}
 	{% endif %}
+	<script src="{{ page.root }}js/site.js" defer></script>
 	<script src="{{ page.root }}js/core.js" defer></script>
 	<script src="{{ page.root }}js/cjk-gap.js" defer></script>
 	{% if page.lang === 'zh' %}<script src="{{ page.root }}js/typography.js" defer></script>

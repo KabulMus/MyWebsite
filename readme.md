@@ -25,6 +25,22 @@ npm run build   # 渲染全部页面到 dist/ 并复制静态资源
 npm run deploy  # （可选）手动上传 dist/（host.retiehe.com）
 ```
 
+## 🧩 公共样式与字体（Ethan Static）
+
+与博客逐字一致的设计令牌、导航、主题按钮、页脚与 Toast 放在独立仓库 `../MyStatic`，
+构建时同步成 `vendor/site.css` 并前置到 `dist/css/main.css`（站点规则仍然后置覆盖）。
+
+- `npm run sync:static`：从 `../MyStatic/dist` 同步公共样式、脚本和字体 URL 表
+- `npm run check:static`：校验公共样式与脚本是否和静态站点版本一致（CI 可跑）
+- `npm run build`：若本地有 `../MyStatic/dist`，会先自动同步；独立 CI 使用仓库中已提交的同步产物
+- `vendor/theme-init.js`：从父域 Cookie 读取共享主题偏好，并在首次绘制前应用
+- `js/site.js`：通过父域 Cookie 与博客同步手动主题偏好（同次浏览器会话内）；同时处理菜单切换、点击外部收起菜单、ESC 关闭弹窗与 Toast；
+  赞赏码图片、弹窗控制和其他站点行为仍留在本站
+- Musical / Icons 字体不再随本站发布，由 `https://static.ethan929.com/f/<hash>/` 提供；
+  `tools/static-fonts/` 里的副本只用于 `tools/check-fonts.js` 的覆盖校验
+
+`.back-home-btn`、`.navbar`、`.nav-container`、`footer` 容器等站点差异仍留在 `css/main.css`。
+
 ## ☁️ Cloudflare Pages 自动部署（Git 集成）
 
 在 Cloudflare Pages 新建项目并连接本仓库时，设置：
