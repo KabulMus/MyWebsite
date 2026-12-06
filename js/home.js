@@ -406,11 +406,10 @@ window.addEventListener('scroll', () => {
 	const navbar = document.getElementById('top-nav');
 	const hero = document.querySelector('.hero-section');
 	if (navbar && hero) {
-        if (window.scrollY >= hero.offsetHeight - 20) {
-            navbar.classList.add('visible');
-        } else {
-            navbar.classList.remove('visible');
-        }
-        navbar.classList.toggle('visible', window.scrollY >= hero.offsetHeight - 20);
+		const isVisible = window.scrollY >= hero.offsetHeight - 20;
+		navbar.classList.toggle('visible', isVisible);
+		if (!isVisible && document.getElementById('nav-dropdown')?.classList.contains('active')) {
+			toggleMenu(false);
+		}
 	}
 });

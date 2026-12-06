@@ -30,20 +30,20 @@
 			{{ ICONS.menu | safe }}
 		</button>
 	</div>
-	<div class="nav-dropdown" id="nav-dropdown">
-		{% if page.isHome %}
-			<a href="#about" onclick="toggleMenu(false)" data-text="{{ t('nav.about', page.lang) }}">{{ t('nav.about', page.lang) }}</a>
-			<a href="#milestones" onclick="toggleMenu(false)" data-text="{{ t('nav.milestones', page.lang) }}">{{ t('nav.milestones', page.lang) }}</a>
-			<div class="dropdown-divider"></div>
-			<a href="#explore" onclick="toggleMenu(false)" data-text="{{ t('nav.explore', page.lang) }}">{{ t('nav.explore', page.lang) }}</a>
-		{% else %}
-			{% for item in page.navLeft %}
-			<a href="{{ rel(item.href, page) }}" onclick="toggleMenu(false)" data-text="{{ item.text }}"{% if item.active %} class="active"{% endif %}>{{ item.text }}</a>
-			{% endfor %}
-			<div class="dropdown-divider"></div>
-			{% for item in t('main', page.lang) %}
-			<a href="{% if item.key == page.active %}#{% else %}{{ rel(item.href, page) }}{% endif %}" onclick="toggleMenu(false)" data-text="{{ item.text }}"{% if item.key == page.active %} class="active"{% endif %}>{{ item.text }}</a>
-			{% endfor %}
-		{% endif %}
-	</div>
 </nav>
+<div class="nav-dropdown" id="nav-dropdown">
+	{% if page.isHome %}
+		<a href="#about" onclick="toggleMenu(false)" data-text="{{ t('nav.about', page.lang) }}">{{ t('nav.about', page.lang) }}</a>
+		<a href="#milestones" onclick="toggleMenu(false)" data-text="{{ t('nav.milestones', page.lang) }}">{{ t('nav.milestones', page.lang) }}</a>
+		<div class="dropdown-divider"></div>
+		<a href="#explore" onclick="toggleMenu(false)" data-text="{{ t('nav.explore', page.lang) }}">{{ t('nav.explore', page.lang) }}</a>
+	{% else %}
+		{% for item in page.navLeft %}
+		<a href="{{ rel(item.href, page) }}" onclick="toggleMenu(false)" data-text="{{ item.text }}"{% if item.active %} class="active"{% endif %}>{{ item.text }}</a>
+		{% endfor %}
+		<div class="dropdown-divider"></div>
+		{% for item in t('main', page.lang) %}
+		<a href="{% if item.key == page.active %}#{% else %}{{ rel(item.href, page) }}{% endif %}" onclick="toggleMenu(false)" data-text="{{ item.text }}"{% if item.key == page.active %} class="active"{% endif %}>{{ item.text }}</a>
+		{% endfor %}
+	{% endif %}
+</div>
