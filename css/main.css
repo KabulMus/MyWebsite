@@ -52,48 +52,6 @@ body {
     user-select: none; /* 默认所有文本不可选中 */
 }
 
-/* ------------------------------------------------------------------
-   页面背景装饰：线稿小字形（话筒 / 五角星 / 米子星 / 音符 / 耳机 / 爱心）
-   散在两块可平铺的 SVG 上（images/bg-doodle-a.svg 大间距 1680×1360、
-   bg-doodle-b.svg 小间距 1120×920）。
-   用 mask + background-color 上色：这样深浅两套主题各给一档墨色，不用把图案导两份。
-   ⚠️ 两块 tile 的尺寸错开（横向要 A 铺两块、B 铺三块才对齐，纵向 31280px 才重样）
-      ⇒ 屏幕上看不出「一块一块重复」。
-   两个图层各自只负责一张 tile，滚动时用 transform 移动已绘制图层，
-   避免每次滚动都改变 mask-position 并触发 mask 重绘。图层上下多留一个 tile，
-   移动时不会露出边缘。它们位于页面内容之下，且不参与交互。
-   ------------------------------------------------------------------ */
-body::before {
-    content: '';
-    position: fixed;
-    inset: -1360px 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: var(--bg-doodle);
-    -webkit-mask: url('/images/bg-doodle-a.svg') 0 0 / 1680px 1360px repeat;
-    mask: url('/images/bg-doodle-a.svg') 0 0 / 1680px 1360px repeat;
-    transform: translate3d(0, var(--bg-shift-a, 0px), 0);
-    will-change: transform;
-}
-
-body::after {
-    content: '';
-    position: fixed;
-    inset: -920px 0;
-    z-index: -1;
-    pointer-events: none;
-    background-color: var(--bg-doodle);
-    -webkit-mask: url('/images/bg-doodle-b.svg') 190px 110px / 1120px 920px repeat;
-    mask: url('/images/bg-doodle-b.svg') 190px 110px / 1120px 920px repeat;
-    transform: translate3d(0, var(--bg-shift-b, 0px), 0);
-    will-change: transform;
-}
-
-@media print {
-    body::before,
-    body::after { display: none; }
-}
-
 /* 内核不认 text-autospace 时由 js/cjk-gap.js 插的空元素，宽度对齐 Chromium 的 1/8em */
 .cjk-latin-gap { display: inline-block; width: 0.125em; }
 

@@ -60,7 +60,7 @@ npm run deploy  # （可选）手动上传 dist/（host.retiehe.com）
 > - 不要在首屏图上加多个 `srcset` 候选：Chromium 预加载扫描器会先按 1x 猜一张、再按实际 DPR 换一张，等于多下一份。
 > - 换母版后要按文件名里的尺寸重新导出对应派生版本（如 `charlie-1101w.avif`、`ZhouShenALPHA-333w.avif`）；`charlie-mask.webp` 是 `charlie.webp` 的 alpha 通道遮罩，也要同步更新。
 
-> **背景线稿**：`images/bg-doodle-a.svg` / `bg-doodle-b.svg` 由 `build.js` 在构建时内联进 `dist/css/main.css`（转 data URI，去掉注释与多余空白）。原因是浏览器对 `mask-image` 只在绘制时才发请求，既不复用 `<link rel=preload>`，也不与隐藏 `<img>` 的请求合并，留成独立文件只会让底纹到 1s 后才冒出来。改完 `.svg` 重新构建即可，无需手工内联；源目录里的 `css/main.css` 保持 `url('/images/bg-doodle-*.svg')` 写法。
+> **背景线稿**：图案素材与公共 mask 样式由 `../MyStatic` 管理，并随共享 CSS 在构建时内联成 data URI。两站使用同一组 SVG；图案采用文档滚动，不再运行滚动视差脚本。主题对应的图案颜色由共享 `--bg-doodle` 令牌控制。
 
 > **字体**：全部自托管，页面不再请求 Google Fonts / rsms.me 的字体 CSS 才能拿到字形。字体文件在 `css/fonts/`，`@font-face` 由 `tools/build-fonts.py` 生成到 `css/_fonts.generated.css`，构建时注入 `dist/css/main.css`（与主样式同一个请求，浏览器解析到就能开始下载，`font-display:block` 的标题字体还会被 `<head>` 预加载）。
 >

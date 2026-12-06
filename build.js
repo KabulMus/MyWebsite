@@ -35,33 +35,10 @@ function copyStatic() {
   for (const f of ['_headers', '_redirects']) {
     if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(DIST, f));
   }
-  inlineCssBackgrounds();
+  assembleCss();
 }
 
-/* --------------------- CSS 里的背景线稿 → 内联 data URI ---------------------
- * bg-doodle-*.svg 只被 body::before 的 mask-image 使用。Chrome 对 mask 图是「绘制时」
- * 才发请求，既不认 <link rel=preload>，也不与隐藏 <img> 的请求合并（实测都会多下一份），
- * 结果首帧画不出底纹、要到 1s 后才冒出来。内联进 CSS 后彻底没有这个请求：
- * 少 2 个请求 + 2 个 RTT，gzip 后反而比单独下载小约 1.4 KB。
- * SVG 源文件仍是可编辑母版，改完重新构建即可。 */
-const INLINE_CSS_BACKGROUNDS = ['bg-doodle-a', 'bg-doodle-b'];
-
-function encodeSvgDataUri(svg) {
-  const min = svg
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/>\s+</g, '><')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return 'data:image/svg+xml,' + min
-    .replace(/%/g, '%25')
-    .replace(/#/g, '%23')
-    .replace(/"/g, '%22')
-    .replace(/'/g, '%27')
-    .replace(/</g, '%3C')
-    .replace(/>/g, '%3E');
-}
-
-function inlineCssBackgrounds() {
+function assembleCss() {
   const cssPath = path.join(DIST, 'css', 'main.css');
   if (!fs.existsSync(cssPath)) return;
   if (!fs.existsSync(STATIC_CSS)) {
@@ -69,12 +46,6 @@ function inlineCssBackgrounds() {
   }
   // 公共样式排在站点样式之前：站点规则仍按原顺序覆盖
   let css = fs.readFileSync(STATIC_CSS, 'utf8') + '\n' + fs.readFileSync(cssPath, 'utf8');
-  for (const name of INLINE_CSS_BACKGROUNDS) {
-    const svgPath = path.join(ROOT, 'images', name + '.svg');
-    if (!fs.existsSync(svgPath)) continue;
-    const dataUri = encodeSvgDataUri(fs.readFileSync(svgPath, 'utf8'));
-    css = css.split('/images/' + name + '.svg').join(dataUri);
-  }
   css = inlineFontFaces(css);
   fs.writeFileSync(cssPath, css);
 }

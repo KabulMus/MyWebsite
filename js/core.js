@@ -60,20 +60,6 @@ function copyToClipboard(text) {
     });
 }
 
-// 背景图案视差：只改变独立图层的 transform，mask 本身保持静止。
-var DOODLE_RATE = 0.35;
-var DOODLE_TILES = [1360, 920];
-function shiftDoodles() {
-    var body = document.body;
-    if (!body) return;
-    var y = (window.scrollY || window.pageYOffset || 0) * DOODLE_RATE;
-    body.style.setProperty('--bg-shift-a', (-(y % DOODLE_TILES[0])).toFixed(2) + 'px');
-    body.style.setProperty('--bg-shift-b', (-(y % DOODLE_TILES[1])).toFixed(2) + 'px');
-}
-window.addEventListener('scroll', shiftDoodles, { passive: true });
-shiftDoodles();
-
-
 // 页脚「Charlie」连点三下的彩蛋：显示区域中央弹一颗米子星，三秒后收
 function initCharlieEgg() {
     var footer = document.querySelector('footer');
